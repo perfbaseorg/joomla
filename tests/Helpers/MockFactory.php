@@ -21,6 +21,7 @@ class MockFactory
             'stopTraceSpan' => true,
             'setAttribute' => null,
             'submitTrace' => SubmitResult::success(),
+            'reset' => null,
         ];
 
         foreach (array_merge($defaults, $methods) as $method => $returnValue) {

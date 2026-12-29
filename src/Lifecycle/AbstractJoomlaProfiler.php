@@ -75,7 +75,6 @@ abstract class AbstractJoomlaProfiler
             }
 
             if (!$this->shouldSubmitTrace()) {
-                $this->perfbase->reset();
                 return;
             }
 
@@ -94,6 +93,25 @@ abstract class AbstractJoomlaProfiler
             }
         } catch (\Throwable $e) {
             $this->handleProfilingError($e, $this->config, 'stop');
+        } finally {
+            $this->discardTrace();
+        }
+    }
+
+    /**
+     * The extension keeps a trace until it is reset, so whatever happened to
+     * this one, it must not be carried into the next.
+     */
+    private function discardTrace(): void
+    {
+        if ($this->perfbase === null) {
+            return;
+        }
+
+        try {
+            $this->perfbase->reset();
+        } catch (\Throwable $e) {
+            $this->handleProfilingError($e, $this->config, 'reset');
         }
     }
 
