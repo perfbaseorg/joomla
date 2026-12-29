@@ -52,7 +52,7 @@ class Sender
         try {
             $sent = $this->run($maxAgeSeconds);
         } catch (\Throwable $e) {
-            // The class only: a database error can quote a whole trace.
+            // A database error can quote a whole trace: of those, the class only.
             $sent = $this->failed(sprintf('sending failed (%s), the traces are kept.', BufferException::describe($e)));
         }
 
@@ -200,23 +200,19 @@ class Sender
     {
         $body = fopen('php://temp', 'w+b');
         if ($body === false) {
-            throw new \RuntimeException('No room to build the request');
+            throw new BufferException('No room to build the request');
         }
 
         $write = static function (string $bytes) use ($body): void {
             if (@fwrite($body, $bytes) !== strlen($bytes)) {
-                throw new \RuntimeException('No room to build the request');
+                throw new BufferException('No room to build the request');
             }
         };
 
         $write('PBB1');
         foreach ($traces as $i => $trace) {
-            $header = (string) json_encode([
-                'id' => $trace['id'],
-                'w' => $trace['w'],
-                'v' => $trace['v'],
-                't' => $trace['t'],
-            ]);
+            // Checked when the trace was claimed, so there is one.
+            $header = (string) TraceBuffer::header($trace);
             $write(pack('N', strlen($header)) . $header . pack('N', strlen($trace['payload'])));
             $write($trace['payload']);
             unset($traces[$i]['payload'], $trace);

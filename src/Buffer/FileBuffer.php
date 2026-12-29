@@ -90,11 +90,11 @@ class FileBuffer extends TraceBuffer
 
         try {
             if (@file_put_contents($temporary, $data) !== strlen($data)) {
-                throw new \RuntimeException('Short write');
+                throw new BufferException('Short write');
             }
             @chmod($temporary, 0600);
             if (!@rename($temporary, $this->directory . '/' . $name)) {
-                throw new \RuntimeException('Cannot rename the trace file');
+                throw new BufferException('Cannot rename the trace file');
             }
         } finally {
             umask($mask);
@@ -164,6 +164,12 @@ class FileBuffer extends TraceBuffer
                 || !is_string($header['t'] ?? null)
                 || $payload === ''
                 || ($header['s'] ?? null) !== strlen($payload)
+                || self::header([
+                    'id' => $header['id'],
+                    'w' => $header['w'],
+                    'v' => $header['v'],
+                    't' => $header['t'],
+                ]) === null
             ) {
                 @unlink($mine);
                 $damaged++;

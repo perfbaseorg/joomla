@@ -39,6 +39,7 @@ class SendCommand extends AbstractCommand
             [$worked, $message] = $unusable ?? $this->buffering->send();
         } catch (\Throwable $e) {
             [$worked, $message] = [false, sprintf('the trace buffer cannot be used (%s).', BufferException::describe($e))];
+            $this->buffering->log($message);
         }
 
         $output->writeln($worked ? $message : 'Perfbase: ' . $message);

@@ -21,8 +21,11 @@ abstract class TraceBuffer
     /** `PBB1`, before the first trace. */
     protected const BODY_BYTES = 4;
 
-    /** Around each payload: two lengths, and a header of 1024 bytes at most. */
-    private const FRAME_BYTES = 1032;
+    /** The ingest refuses the whole request over a longer header. */
+    private const HEADER_BYTES = 1024;
+
+    /** Around each payload: two lengths of 4 bytes and the header. */
+    private const FRAME_BYTES = self::HEADER_BYTES + 8;
 
     private const SIZE_SECONDS = 10;
 
@@ -49,8 +52,8 @@ abstract class TraceBuffer
     /**
      * Keep a trace for later. A full buffer drops it.
      *
-     * A failure throws. The caller logs the class of the exception only, as a
-     * database error can quote the whole trace.
+     * A failure throws. The caller logs no more than BufferException::describe()
+     * says, as a database error can quote the whole trace.
      */
     public function store(string $payload, string $extensionVersion, int $wireVersion): void
     {
@@ -73,6 +76,20 @@ abstract class TraceBuffer
     protected function isolated(\Closure $store): void
     {
         $store();
+    }
+
+    /**
+     * The header of a trace in a request.
+     *
+     * @param array<string, mixed> $trace With `id`, `w`, `v` and `t`
+     *
+     * @return string|null Null when the ingest could never read it
+     */
+    public static function header(array $trace): ?string
+    {
+        $header = json_encode(['id' => $trace['id'], 'w' => $trace['w'], 'v' => $trace['v'], 't' => $trace['t']]);
+
+        return $header === false || strlen($header) > self::HEADER_BYTES ? null : $header;
     }
 
     /** What a trace adds to the body of a request, at most. */

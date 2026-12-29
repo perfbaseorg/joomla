@@ -241,6 +241,31 @@ class SendTest extends BufferTestCase
         self::assertSame([], $this->files());
     }
 
+    #[DataProvider('stores')]
+    public function test_a_trace_with_a_header_the_ingest_cannot_read_is_dropped(string $mode): void
+    {
+        $this->params['sending_mode'] = $mode;
+        $this->seedTraces(2);
+        $this->buffer()->store('long', str_repeat('9', 2000), 1);
+        $bad = 1;
+        if ($mode === 'database') {
+            // Not UTF-8, so no JSON can be made of it. A file cannot hold this and still be read.
+            $this->buffer()->store('bytes', '1.0.0', 1);
+            $this->db->setQuery(
+                "UPDATE #__perfbase_traces SET extension_version = CAST(x'312e30ff' AS TEXT) WHERE payload = "
+                . $this->db->quote(base64_encode('bytes'))
+            )->execute();
+            $bad++;
+        }
+        $this->startIngest();
+
+        self::assertTrue($this->buffering()->send()[0]);
+
+        self::assertSame(['trace-0', 'trace-1'], array_column($this->requests()[0]['traces'], 'start'));
+        self::assertSame(0, $this->buffer()->count());
+        self::assertStringContainsString("removed $bad damaged traces.", $this->logged());
+    }
+
     #[DataProvider('backends')]
     public function test_the_claim_of_a_dead_run_runs_out(string $backend): void
     {
@@ -304,6 +329,35 @@ class SendTest extends BufferTestCase
                 [$code, $output] = $this->command('perfbase:sync', $options);
                 self::assertSame(1, $code);
                 self::assertStringContainsString('send as the user of your website', $output);
+            }
+        } finally {
+            chmod($this->directory . '/buffer', 0700);
+        }
+    }
+
+    public function test_the_advice_of_a_folder_that_cannot_be_read_reaches_the_operator(): void
+    {
+        $this->params['sending_mode'] = 'file';
+        $this->buffer()->store('secretPayload', '1.0.0', 1);
+        chmod($this->directory . '/buffer', 0000);
+
+        try {
+            if (is_readable($this->directory . '/buffer')) {
+                self::markTestSkipped('Permissions do not stop this user.');
+            }
+
+            foreach (
+                [['perfbase:sync', []], ['perfbase:sync', ['--dry-run' => true]], ['perfbase:clear', []]] as
+                [$name, $options]
+            ) {
+                $this->logs = [];
+                [$code, $output] = $this->command($name, $options);
+                self::assertSame(1, $code);
+
+                foreach ([$output, implode('', $this->logs)] as $shown) {
+                    self::assertStringContainsString('send as the user of your website', $shown);
+                    self::assertStringNotContainsString('secretPayload', $shown);
+                }
             }
         } finally {
             chmod($this->directory . '/buffer', 0700);

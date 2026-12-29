@@ -45,6 +45,12 @@ class Buffering
         $this->services = $services;
     }
 
+    /** Writes one line to the plugin's log, if logging is on. */
+    public function log(string $message): void
+    {
+        ($this->log)($message);
+    }
+
     /** The mode in the settings, `sync` when there is none. */
     public function configuredMode(): string
     {
@@ -110,7 +116,7 @@ class Buffering
             $buffer = $this->buffer();
         } catch (\Throwable $e) {
             // No database: the trace goes the way it always went.
-            $this->failed($e, sprintf('the trace buffer cannot be used (%s).', get_class($e)));
+            $this->failed($e, sprintf('the trace buffer cannot be used (%s).', BufferException::describe($e)));
             return false;
         }
 
@@ -138,8 +144,8 @@ class Buffering
         try {
             $buffer->store($payload, $version, $wireVersion);
         } catch (\Throwable $e) {
-            // The class only: a database error can quote the whole trace.
-            $this->failed($e, sprintf('a trace could not be stored (%s).', get_class($e)));
+            // A database error can quote the whole trace: of those, the class only.
+            $this->failed($e, sprintf('a trace could not be stored (%s).', BufferException::describe($e)));
         }
 
         return true;

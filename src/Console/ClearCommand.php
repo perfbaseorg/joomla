@@ -57,7 +57,9 @@ class ClearCommand extends AbstractCommand
 
             return 0;
         } catch (\Throwable $e) {
-            $output->writeln(sprintf('Perfbase: the trace buffer cannot be used (%s).', BufferException::describe($e)));
+            $message = sprintf('the trace buffer cannot be used (%s).', BufferException::describe($e));
+            $this->buffering->log($message);
+            $output->writeln('Perfbase: ' . $message);
 
             return 1;
         }

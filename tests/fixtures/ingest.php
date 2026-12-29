@@ -59,6 +59,14 @@ if (is_file($directory . '/body')) {
     exit((string) file_get_contents($directory . '/body'));
 }
 
+// As the real ingest: a header over 1 KB fails the request.
+foreach ($traces as $trace) {
+    if (strlen((string) json_encode($trace['header'])) > 1024) {
+        http_response_code(400);
+        exit('header too long');
+    }
+}
+
 $statuses = json_decode((string) @file_get_contents($directory . '/statuses'), true) ?: [];
 $results = [];
 foreach ($traces as $trace) {
