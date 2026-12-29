@@ -15,4 +15,5 @@
 
 ### Changed
 
+- The list of running programs is no longer recorded by default, and the description of the server has its own flag, `TrackHost`, which is on. A site still on the old default, `16775265`, is treated as the new one, `33028193`; any other value is kept. Requires `perfbase/php-sdk` 1.11.
 - The plugin subscribes to Joomla's events as a `SubscriberInterface`.

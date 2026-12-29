@@ -26,7 +26,7 @@ class RegressionTest extends TestCase
         self::assertSame(FeatureFlags::DefaultFlags, $config['flags']);
         self::assertSame([], $resolver->validate($config));
         self::assertArrayNotHasKey('flags', $resolver->validate(['flags' => FeatureFlags::TrackCpuTime | FeatureFlags::TrackPdo] + $config));
-        self::assertArrayHasKey('flags', $resolver->validate(['flags' => 1 << 24] + $config));
+        self::assertArrayHasKey('flags', $resolver->validate(['flags' => 1 << 25] + $config));
     }
 
     public function test_legacy_shipped_flags_value_moves_to_the_current_default(): void
@@ -180,5 +180,21 @@ class RegressionTest extends TestCase
         $lifecycle->startProfiling();
 
         return $lifecycle;
+    }
+
+    /**
+     * The process list is opt-in, the description of the server has its own flag.
+     */
+    public function test_the_previous_default_flags_move_to_the_new_ones(): void
+    {
+        $resolver = new ConfigResolver();
+        $manifest = (string) file_get_contents(__DIR__ . '/../../perfbase.xml');
+
+        self::assertStringContainsString('name="flags" type="number" min="0" step="1" default="33028193"', $manifest);
+        self::assertSame(33028193, $resolver->resolve([])['flags']);
+        self::assertSame(33028193, $resolver->resolve(['flags' => '16775265'])['flags']);
+        self::assertSame(33028193, $resolver->resolve(['flags' => '8145'])['flags']);
+        // Any other choice is the site's own.
+        self::assertSame(16775265 ^ 1, $resolver->resolve(['flags' => (string) (16775265 ^ 1)])['flags']);
     }
 }

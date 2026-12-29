@@ -17,6 +17,13 @@ class ConfigResolver
      */
     public const LEGACY_DEFAULT_FLAGS = 8145;
 
+    /**
+     * The `flags` default shipped up to 1.5.0. It takes the list of running
+     * programs, which is opt-in now, and has no `TrackHost`, the description of
+     * the server. Sites still on it are moved to the current default too.
+     */
+    public const PREVIOUS_DEFAULT_FLAGS = 16775265;
+
     public const DEFAULT_API_URL = 'https://ingress.perfbase.cloud';
 
     public const DEFAULT_TIMEOUT = 5;
@@ -209,7 +216,7 @@ class ConfigResolver
             return self::DEFAULT_FLAGS;
         }
 
-        if ($flags === self::LEGACY_DEFAULT_FLAGS) {
+        if ($flags === self::LEGACY_DEFAULT_FLAGS || $flags === self::PREVIOUS_DEFAULT_FLAGS) {
             return self::DEFAULT_FLAGS;
         }
 

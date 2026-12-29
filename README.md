@@ -27,7 +27,7 @@ This package is a thin adapter over [`perfbase/php-sdk`](https://packagist.org/p
 | Joomla | `4.4`, `5.x` and `6.x` |
 | Package type | Joomla system plugin |
 | Runtime contexts | HTTP and CLI |
-| Perfbase SDK | `^1.9` |
+| Perfbase SDK | `^1.11` |
 | Perfbase PHP extension | Required at runtime |
 
 This package supports:
@@ -132,7 +132,7 @@ The plugin configuration UI is defined in [`perfbase.xml`](./perfbase.xml). Runt
 | `sample_rate` | `0.1` | Fraction of requests and commands to profile |
 | `timeout` | `5` | SDK request timeout in seconds |
 | `proxy` | empty | Optional proxy URL |
-| `flags` | `16775265` | Perfbase feature-flag bitmask; defaults to the SDK's `FeatureFlags::DefaultFlags` (see [Feature Flags](#feature-flags)) |
+| `flags` | `33028193` | Perfbase feature-flag bitmask; defaults to the SDK's `FeatureFlags::DefaultFlags` (see [Feature Flags](#feature-flags)) |
 
 ### Context Settings
 
@@ -248,7 +248,7 @@ Filters are matched against normalized identifiers rather than raw query-heavy U
 
 ### Feature Flags
 
-`flags` is a bitmask passed to the SDK and the Perfbase extension. The default, `16775265` (`FeatureFlags::DefaultFlags`), enables every feature except per-function CPU time and memory allocation tracking. Sites still on the old default, `8145`, are treated as the current default.
+`flags` is a bitmask passed to the SDK and the Perfbase extension. The default, `33028193` (`FeatureFlags::DefaultFlags`), enables every feature except per-function CPU time, memory allocation tracking and the list of running programs. Sites still on a default shipped before, `16775265` or `8145`, are treated as the current default.
 
 | Flag | Value | Notes |
 |---|---:|---|
@@ -265,11 +265,12 @@ Filters are matched against normalized identifiers rather than raw query-heavy U
 | `TrackMail` | `65536` | `mail()` calls |
 | `TrackFileOperations` | `131072` | File I/O |
 | `TrackProc` | `262144` | Process execution and the sleep family |
-| `TrackProcessList` | `524288` | Process-list snapshot at trace end |
+| `TrackProcessList` | `524288` | Opt-in. The names of the programs running on the server |
 | `TrackErrors` | `1048576` | PHP errors, warnings and notices |
 | `TrackMagicMethods` | `2097152` | Magic method call counts |
 | `TrackOpcache` | `4194304` | OPcache statistics |
 | `TrackStreams` | `8388608` | Stream errors (PHP 8.6+, inert before) |
+| `TrackHost` | `16777216` | A description of the server: host name, kernel, processors, memory and disks |
 
 `0`, or a mask containing only opt-in flags, means "every feature except the opt-in flags" plus any opt-in flags set. Any mask containing a regular flag enables exactly those features. Blank or non-numeric `flags` and `timeout` values fall back to their defaults, and a blank `api_url` falls back to `https://ingress.perfbase.cloud`.
 
