@@ -65,14 +65,14 @@ jobs:
           files: dist/*.zip
           fail_on_unmatched_files: true
 
-      - name: Update Joomla update metadata
-        run: bin/update-joomla-update-metadata "$GITHUB_REF_NAME"
-
-      - name: Verify Joomla update metadata
-        run: bin/verify-joomla-update-metadata "$GITHUB_REF_NAME"
-
-      - name: Commit Joomla update metadata to main
+      # On the newest main, not on the tag: a second run for the same tag then
+      # finds the metadata in place, and commits after the tag stay untouched.
+      - name: Publish Joomla update metadata on main
         run: |
+          git fetch origin main
+          git checkout --detach origin/main
+          bin/update-joomla-update-metadata "$GITHUB_REF_NAME"
+          bin/verify-joomla-update-metadata "$GITHUB_REF_NAME"
           if git diff --quiet -- updates/perfbase.xml; then
             echo "Joomla update metadata already current."
             exit 0
