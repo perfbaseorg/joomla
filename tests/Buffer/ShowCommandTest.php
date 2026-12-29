@@ -84,6 +84,27 @@ class ShowCommandTest extends BufferTestCase
         self::assertStringContainsString('could not be read', $this->logged());
     }
 
+    public function test_a_trace_of_the_installed_extension_reads_as_text(): void
+    {
+        if (!extension_loaded('perfbase') || !function_exists('perfbase_decode')) {
+            self::markTestSkipped('Needs an extension that can decode');
+        }
+
+        perfbase_enable('real', 0);
+        usleep(2000);
+        perfbase_disable('real');
+        $trace = perfbase_decode((string) perfbase_get_data());
+        perfbase_reset();
+        self::assertIsArray($trace);
+
+        $text = '';
+        foreach (TraceText::lines($trace) as $line) {
+            $text .= $line . "\n";
+        }
+        self::assertStringContainsString('calls of "real":', $text);
+        self::assertStringContainsString('usleep', $text);
+    }
+
     public function test_a_trace_reads_as_text(): void
     {
         $lines = [];
