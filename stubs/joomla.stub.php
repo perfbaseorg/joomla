@@ -18,7 +18,7 @@ use Joomla\Event\DispatcherInterface;
 
 class CMSPlugin
 {
-    protected object $application;
+    private ?object $application = null;
 
     protected object $params;
 
@@ -27,6 +27,11 @@ class CMSPlugin
      */
     public function __construct(DispatcherInterface $subject, array $config = [])
     {
+    }
+
+    protected function getApplication(): ?object
+    {
+        return $this->application;
     }
 
     public function setApplication(object $application): void

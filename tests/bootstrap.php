@@ -22,7 +22,7 @@ if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
 }
 
 if (!class_exists(\Joomla\CMS\Plugin\CMSPlugin::class)) {
-    eval('namespace Joomla\CMS\Plugin; class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface { protected $application; protected $params; public function __construct($subject = null, array $config = []) { $params = isset($config["params"]) && is_array($config["params"]) ? $config["params"] : $config; $this->params = new class($params) { private array $config; public function __construct(array $config) { $this->config = $config; } public function toArray(): array { return $this->config; } }; } public function setApplication($application): void { $this->application = $application; } }');
+    eval('namespace Joomla\CMS\Plugin; class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface { private $application = null; protected function getApplication(): ?object { return $this->application; } protected $params; public function __construct($subject = null, array $config = []) { $params = isset($config["params"]) && is_array($config["params"]) ? $config["params"] : $config; $this->params = new class($params) { private array $config; public function __construct(array $config) { $this->config = $config; } public function toArray(): array { return $this->config; } }; } public function setApplication($application): void { $this->application = $application; } }');
 }
 
 if (!class_exists(\Joomla\DI\Container::class)) {

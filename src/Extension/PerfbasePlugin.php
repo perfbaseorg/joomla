@@ -204,10 +204,7 @@ class PerfbasePlugin extends CMSPlugin
 
     private function getApplicationInstance(): ?object
     {
-        if (isset($this->application)) {
-            return $this->application;
-        }
-
-        return null;
+        // Joomla keeps the property private: only the method reaches it from here.
+        return $this->getApplication();
     }
 }

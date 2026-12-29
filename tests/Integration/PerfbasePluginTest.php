@@ -38,7 +38,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, null) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -74,7 +74,7 @@ class PerfbasePluginTest extends TestCase
 
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
 
             protected function logProfilingError(string $message): void
@@ -123,7 +123,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -192,7 +192,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -237,7 +237,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -283,7 +283,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -327,7 +327,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -393,7 +393,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, null) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -505,7 +505,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -553,7 +553,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, MockFactory::createPerfbase()) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -642,7 +642,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
@@ -702,7 +702,7 @@ class PerfbasePluginTest extends TestCase
         $plugin = new class($dispatcher, [], $resolver, $perfbase) extends PerfbasePlugin {
             public function injectApplication(object $application): void
             {
-                $this->application = $application;
+                $this->setApplication($application);
             }
         };
 
