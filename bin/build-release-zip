@@ -30,6 +30,7 @@ cp "${ROOT_DIR}/LICENSE.txt" "${STAGE_DIR}/LICENSE.txt"
 cp -R "${ROOT_DIR}/services" "${STAGE_DIR}/services"
 cp -R "${ROOT_DIR}/src" "${STAGE_DIR}/src"
 cp -R "${ROOT_DIR}/language" "${STAGE_DIR}/language"
+cp -R "${ROOT_DIR}/sql" "${STAGE_DIR}/sql"
 cp "${ROOT_DIR}/composer.json" "${STAGE_DIR}/composer.json"
 
 php -r '

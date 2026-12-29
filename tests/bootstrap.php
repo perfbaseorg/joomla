@@ -4,6 +4,7 @@ define('_JEXEC', 1);
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 require __DIR__ . '/Helpers/namespace_overrides.php';
+require __DIR__ . '/Helpers/joomla_framework.php';
 
 if (!interface_exists(\Joomla\Event\DispatcherInterface::class)) {
     eval('namespace Joomla\Event; interface DispatcherInterface {}');
@@ -22,7 +23,7 @@ if (!class_exists(\Joomla\CMS\Plugin\PluginHelper::class)) {
 }
 
 if (!class_exists(\Joomla\CMS\Plugin\CMSPlugin::class)) {
-    eval('namespace Joomla\CMS\Plugin; class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface { private $application = null; protected function getApplication(): ?object { return $this->application; } protected $params; public function __construct($subject = null, array $config = []) { $params = isset($config["params"]) && is_array($config["params"]) ? $config["params"] : $config; $this->params = new class($params) { private array $config; public function __construct(array $config) { $this->config = $config; } public function toArray(): array { return $this->config; } }; } public function setApplication($application): void { $this->application = $application; } }');
+    eval('namespace Joomla\CMS\Plugin; class CMSPlugin implements \Joomla\CMS\Extension\PluginInterface { private $application = null; protected function getApplication(): ?object { return $this->application; } protected $params; public function loadLanguage(): bool { return true; } public function __construct($subject = null, array $config = []) { $params = isset($config["params"]) && is_array($config["params"]) ? $config["params"] : $config; $this->params = new class($params) { private array $config; public function __construct(array $config) { $this->config = $config; } public function toArray(): array { return $this->config; } }; } public function setApplication($application): void { $this->application = $application; } }');
 }
 
 if (!class_exists(\Joomla\DI\Container::class)) {
@@ -31,4 +32,8 @@ if (!class_exists(\Joomla\DI\Container::class)) {
 
 if (!interface_exists(\Joomla\DI\ServiceProviderInterface::class)) {
     eval('namespace Joomla\DI; interface ServiceProviderInterface { public function register(\Joomla\DI\Container $container): void; }');
+}
+
+if (!class_exists(\Joomla\CMS\Language\Text::class)) {
+    eval('namespace Joomla\CMS\Language; class Text { public static function _(string $key): string { return $key; } }');
 }

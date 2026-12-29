@@ -39,7 +39,7 @@ This package supports:
 
 This package does not currently provide:
 
-- Dedicated Joomla scheduler or task lifecycles
+- Dedicated Joomla scheduler or task lifecycles (scheduled tasks are not traced as tasks)
 - Deep component or template execution timelines beyond the main trace span
 - End-to-end instrumentation tests inside full Joomla application installs
 
@@ -154,6 +154,60 @@ The plugin configuration UI is defined in [`perfbase.xml`](./perfbase.xml). Runt
 | `debug` | `false` | Re-throw profiling errors during development |
 | `log_errors` | `true` | Log profiling errors when debug mode is off |
 
+## Sending
+
+The plugin's **Sending** tab decides when traces leave your server.
+
+| Sending mode | What you set up | What happens to a trace |
+|---|---|---|
+| At once (`sync`, default) | nothing | sent when the page is done |
+| Later, from the database (`database`) | a sender (below) | saved as one row in `#__perfbase_traces` |
+| Later, from files (`file`) | a folder outside the web folder, and a sender | saved as one file in that folder |
+
+In the two buffered modes a page only saves its trace. A sender then sends many traces in one request.
+Choose `database` unless you want to keep this traffic out of your database.
+
+### The sender
+
+Either of these, every minute:
+
+- **Joomla's scheduler:** System &rarr; Scheduled Tasks &rarr; New &rarr; *Perfbase: send buffered traces*.
+  How Joomla runs its tasks (visitors, web cron or `php cli/joomla.php scheduler:run --all`) is up to you.
+  Tasks started by visitors only run while somebody visits the site.
+- **Cron:**
+
+```cron
+* * * * * cd /path/to/joomla && php cli/joomla.php perfbase:sync
+```
+
+`php cli/joomla.php perfbase:sync --dry-run` shows what is waiting.
+`php cli/joomla.php perfbase:clear` deletes it without sending (it asks first, `--force` does not).
+
+Saving the plugin settings warns you when no sending task exists. Cron is fine without one.
+
+### Files
+
+The folder must be a full path outside the web folder, such as `/var/lib/perfbase`, and only the user of your website may open it (permissions `0700`). The plugin creates it if it can. A folder inside the web folder, or one that others can open, is refused: the reason is logged and traces are sent at once.
+
+Run the sender as the same user as your website.
+
+**More than one web server:** each server has its own files, and Joomla runs a scheduled task on one server only. Do not use the scheduled task then; put the cron line on every server.
+
+Files are not removed when the plugin is uninstalled. The database table is.
+
+### Limits
+
+| Limit | Default | At the limit |
+|---|---|---|
+| Largest buffer | 100 MB | new traces are dropped, logged once an hour |
+| Keep traces for | 24 hours | older traces are deleted unsent, their number is logged |
+| One request | 100 traces or 16 MB | the rest goes in the next request |
+| One run | 50 seconds | the rest waits for the next run |
+
+If the ingest cannot be reached, refuses the key, or your month is full, everything stays and is tried again at the next run. A trace the ingest will never accept is deleted and logged. A run that is killed loses nothing; its traces are free again after two minutes, and one that had already arrived may be sent twice. A trace that cannot be saved (database or disk failure) is lost, and the page is not affected.
+
+If you change back to "At once", send what is waiting first: nothing sends it afterwards.
+
 ## Filter Syntax
 
 HTTP and CLI filters support:
@@ -236,6 +290,8 @@ By default, 2xx and 5xx HTTP responses are submitted. A 404 will still be profil
 
 ### CLI
 
+The sending command and task are never profiled.
+
 CLI profiling starts from `onAfterInitialise` when the application reports the `cli` client. Joomla's `cli/joomla.php` console application does not trigger `onAfterInitialise` (it dispatches the framework's `application.*` and `console.*` events instead), so Joomla console commands are not currently traced.
 
 CLI actions are derived from the first non-option command token in `$_SERVER['argv']`.
@@ -288,7 +344,7 @@ Notes:
 
 - If the SDK cannot be initialized, the plugin fails open and does not break the host application.
 - Submission failures, including a `PerfbaseException` thrown by `submitTrace()`, are caught and logged; they never reach the application.
-- The trace is cleared after every profiled request, whether or not it was sent. A trace that fails to send is discarded, not retried, and nothing from it is carried into the next one.
+- The trace is cleared after every profiled request, whether or not it was sent. In the default mode a trace that fails to send is discarded, not retried (see [Sending](#sending) for the other modes), and nothing from it is carried into the next one.
 - If the Perfbase extension is unavailable, the plugin no-ops safely.
 - When profiling is enabled with an API key, invalid adapter config is validated at boot and logged in production mode.
 - In production, profiling errors are logged only when `log_errors` is enabled.

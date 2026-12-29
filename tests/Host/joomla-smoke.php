@@ -25,8 +25,9 @@ if (!is_file($pluginAutoload)) {
 
 define('_JEXEC', 1);
 
-require $hostAutoload;
+// The host comes last so that its packages win over the plugin's development copies.
 require $pluginAutoload;
+require $hostAutoload;
 
 if (!class_exists(PerfbasePlugin::class)) {
     throw new RuntimeException('PerfbasePlugin failed to autoload against the Joomla host packages.');

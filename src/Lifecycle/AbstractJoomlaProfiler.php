@@ -2,6 +2,7 @@
 
 namespace Perfbase\Plugin\System\Perfbase\Lifecycle;
 
+use Perfbase\Plugin\System\Perfbase\Buffer\Buffering;
 use Perfbase\Plugin\System\Perfbase\Support\ErrorHandler;
 use Perfbase\SDK\Exception\PerfbaseException;
 use Perfbase\SDK\Perfbase;
@@ -27,6 +28,9 @@ abstract class AbstractJoomlaProfiler
     protected bool $started = false;
 
     protected bool $stopped = false;
+
+    /** Set unless traces are sent at once. */
+    private ?Buffering $buffering = null;
 
     /**
      * @param array<string, mixed> $config
@@ -78,6 +82,10 @@ abstract class AbstractJoomlaProfiler
                 return;
             }
 
+            if ($this->buffering !== null && $this->buffering->keep($this->perfbase)) {
+                return;
+            }
+
             $result = $this->perfbase->submitTrace();
 
             if (!$result->isSuccess()) {
@@ -96,6 +104,22 @@ abstract class AbstractJoomlaProfiler
         } finally {
             $this->discardTrace();
         }
+    }
+
+    public function useBuffering(Buffering $buffering): void
+    {
+        $this->buffering = $buffering;
+    }
+
+    /** Stop without storing or sending anything. */
+    public function discard(): void
+    {
+        if (!$this->started || $this->stopped) {
+            return;
+        }
+
+        $this->stopped = true;
+        $this->discardTrace();
     }
 
     /**

@@ -37,6 +37,11 @@ class ManifestConfigContractTest extends TestCase
             'exclude_http',
             'include_console',
             'exclude_console',
+            'sending_note',
+            'sending_mode',
+            'buffer_path',
+            'buffer_max_megabytes',
+            'buffer_max_age_hours',
             'debug',
             'log_errors',
         ], array_keys($fields));
@@ -58,7 +63,7 @@ class ManifestConfigContractTest extends TestCase
         self::assertSame('extension', (string) $xml->updateservers->server['type']);
         self::assertSame('Perfbase Joomla Updates', (string) $xml->updateservers->server['name']);
         self::assertSame(
-            ['services', 'src', 'language', 'vendor'],
+            ['services', 'src', 'sql', 'language', 'vendor'],
             $fileFolders
         );
 
@@ -78,6 +83,10 @@ class ManifestConfigContractTest extends TestCase
         self::assertSame('', $fields['exclude_http']);
         self::assertSame('*', $fields['include_console']);
         self::assertSame('', $fields['exclude_console']);
+        self::assertSame($defaults['sending_mode'], $fields['sending_mode']);
+        self::assertSame($defaults['buffer_path'], $fields['buffer_path']);
+        self::assertSame((string) $defaults['buffer_max_megabytes'], $fields['buffer_max_megabytes']);
+        self::assertSame((string) $defaults['buffer_max_age_hours'], $fields['buffer_max_age_hours']);
         self::assertSame('0', $fields['debug']);
         self::assertSame('1', $fields['log_errors']);
     }

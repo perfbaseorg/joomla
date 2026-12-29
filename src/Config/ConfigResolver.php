@@ -41,6 +41,10 @@ class ConfigResolver
             'environment' => trim((string) ($params['environment'] ?? '')),
             'app_version' => trim((string) ($params['app_version'] ?? '')),
             'profile_admin' => $this->toBool($params['profile_admin'] ?? null, false),
+            'sending_mode' => $this->toString($params['sending_mode'] ?? null, 'sync'),
+            'buffer_path' => trim((string) ($params['buffer_path'] ?? '')),
+            'buffer_max_megabytes' => $this->toPositiveFloat($params['buffer_max_megabytes'] ?? null, 100),
+            'buffer_max_age_hours' => $this->toPositiveFloat($params['buffer_max_age_hours'] ?? null, 24),
         ]);
 
         $config['include'] = [
@@ -75,6 +79,10 @@ class ConfigResolver
             'environment' => '',
             'app_version' => '',
             'profile_admin' => false,
+            'sending_mode' => 'sync',
+            'buffer_path' => '',
+            'buffer_max_megabytes' => 100.0,
+            'buffer_max_age_hours' => 24.0,
             'include' => [
                 'http' => ['*'],
                 'console' => ['*'],
@@ -222,6 +230,14 @@ class ConfigResolver
         }
 
         return $default;
+    }
+
+    /**
+     * @param mixed $value
+     */
+    private function toPositiveFloat($value, float $default): float
+    {
+        return is_numeric($value) && (float) $value > 0 ? (float) $value : $default;
     }
 
     /**

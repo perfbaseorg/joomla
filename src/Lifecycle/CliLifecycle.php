@@ -37,6 +37,11 @@ class CliLifecycle extends AbstractJoomlaProfiler
             return false;
         }
 
+        // Sending the buffer would make a new trace to send, every time.
+        if (strpos($this->command, 'perfbase:') === 0) {
+            return false;
+        }
+
         return FilterMatcher::passesFilters(
             [$this->command],
             $this->config['include'] ?? [],
