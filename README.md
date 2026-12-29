@@ -288,6 +288,7 @@ Notes:
 
 - If the SDK cannot be initialized, the plugin fails open and does not break the host application.
 - Submission failures, including a `PerfbaseException` thrown by `submitTrace()`, are caught and logged; they never reach the application.
+- The trace is cleared after every profiled request, whether or not it was sent. A trace that fails to send is discarded, not retried, and nothing from it is carried into the next one.
 - If the Perfbase extension is unavailable, the plugin no-ops safely.
 - When profiling is enabled with an API key, invalid adapter config is validated at boot and logged in production mode.
 - In production, profiling errors are logged only when `log_errors` is enabled.
