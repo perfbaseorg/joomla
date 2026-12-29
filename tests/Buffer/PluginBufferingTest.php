@@ -45,7 +45,7 @@ class PluginBufferingTest extends BufferTestCase
         self::assertSame(1, $this->buffer()->count());
     }
 
-    public function test_the_console_gets_both_commands(): void
+    public function test_the_console_gets_the_commands(): void
     {
         $application = new class {
             /** @var array<int, string> */
@@ -64,7 +64,7 @@ class PluginBufferingTest extends BufferTestCase
 
         $this->plugin($application)->onConsoleStart();
 
-        self::assertSame(['perfbase:sync', 'perfbase:clear'], $application->names);
+        self::assertSame(['perfbase:sync', 'perfbase:clear', 'perfbase:show'], $application->names);
     }
 
     public function test_the_scheduler_is_offered_the_sending_task(): void

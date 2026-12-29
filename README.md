@@ -182,6 +182,7 @@ Either of these, every minute:
 
 `php cli/joomla.php perfbase:sync --dry-run` shows what is waiting.
 `php cli/joomla.php perfbase:clear` deletes it without sending (it asks first, `--force` does not).
+`php cli/joomla.php perfbase:show` prints the newest of them (see [Show what is sent](#show-what-is-sent)).
 
 Saving the plugin settings warns you when no sending task exists. Cron is fine without one.
 
@@ -207,6 +208,16 @@ Files are not removed when the plugin is uninstalled. The database table is.
 If the ingest cannot be reached, refuses the key, or your month is full, everything stays and is tried again at the next run. A trace the ingest will never accept is deleted and logged. A run that is killed loses nothing; its traces are free again after two minutes, and one that had already arrived may be sent twice. A trace that cannot be saved (database or disk failure) is lost, and the page is not affected.
 
 If you change back to "At once", send what is waiting first: nothing sends it afterwards.
+
+## Show what is sent
+
+`perfbase:show` prints the newest waiting trace in readable form and sends nothing: its attributes, calls, queries, messages and server details.
+
+```bash
+php cli/joomla.php perfbase:show
+```
+
+The trace stays where it is. This needs the sending mode `database` or `file`, as a trace sent at once is not kept, and an extension that has `perfbase_decode()`.
 
 ## Filter Syntax
 

@@ -179,6 +179,9 @@ abstract class TraceBuffer
 
     abstract public function bytes(): int;
 
+    /** The payload of the trace that came last, left where it is; null when none waits. */
+    abstract public function newest(): ?string;
+
     /**
      * Claim the oldest free traces for one request. Damaged ones are removed.
      *

@@ -114,6 +114,18 @@ class DatabaseBuffer extends TraceBuffer
         return (int) $this->db->setQuery($sum . $this->table())->loadResult();
     }
 
+    public function newest(): ?string
+    {
+        $query = $this->query()
+            ->select($this->db->quoteName('payload'))
+            ->from($this->table())
+            ->order($this->name('created_at') . ' DESC, ' . $this->name('id') . ' DESC');
+        $payload = $this->db->setQuery($query, 0, 1)->loadResult();
+
+        // What is not base64 comes out empty, which does not decode.
+        return $payload === null ? null : (string) base64_decode((string) $payload, true);
+    }
+
     public function claim(string $token): ?array
     {
         $now = time();

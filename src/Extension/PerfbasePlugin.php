@@ -17,6 +17,7 @@ use Perfbase\Plugin\System\Perfbase\Buffer\DatabaseBuffer;
 use Perfbase\Plugin\System\Perfbase\Config\ConfigResolver;
 use Perfbase\Plugin\System\Perfbase\Console\ClearCommand;
 use Perfbase\Plugin\System\Perfbase\Console\SendCommand;
+use Perfbase\Plugin\System\Perfbase\Console\ShowCommand;
 use Perfbase\Plugin\System\Perfbase\Lifecycle\AbstractJoomlaProfiler;
 use Perfbase\Plugin\System\Perfbase\Lifecycle\CliLifecycle;
 use Perfbase\Plugin\System\Perfbase\Lifecycle\HttpRequestLifecycle;
@@ -103,6 +104,7 @@ class PerfbasePlugin extends CMSPlugin implements SubscriberInterface
         $this->boot();
         $application->addCommand(new SendCommand($this->buffering($this->config)));
         $application->addCommand(new ClearCommand($this->buffering($this->config)));
+        $application->addCommand(new ShowCommand($this->buffering($this->config)));
     }
 
     /** Offers the sending routine under System, Scheduled Tasks. */
